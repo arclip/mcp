@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "arclip": { "url": "https://editor.arclip.design/api/mcp/v1" }
+  }
+}

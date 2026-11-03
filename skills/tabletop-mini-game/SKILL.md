@@ -1,0 +1,52 @@
+---
+name: tabletop-mini-game
+description: 'Builds a small game that plays on a table in AR or in a browser: one mechanic, a score, a 30 to 60 second round, a clear win or lose, a restart, touch first. Use it when the person asks for a mini game, a quick challenge, something playable on a desk or at an event stand, or a game to go with a lesson.'
+---
+
+# A tabletop mini game
+
+Outcome: a round a stranger understands in 5 seconds and finishes in under a minute, on a phone over a real table or in a browser tab. Read `describe_game_recipes` first: it explains the loop, feedback and where state lives. This skill fixes the size, the scope and the order of work for the tabletop case.
+
+Answer the person in the language they write in, and write on-screen text in that language.
+
+## Scope: decide before any call
+
+- ONE mechanic, picked from: tap the targets as they pop up; collect the right ones and avoid the wrong ones; sort items into two bins by tapping; knock things over with physics. If the request needs two, build the first and offer the second.
+- One round: 45 seconds unless told otherwise (30 to 60). It ends on time, and may end early on 3 misses.
+- One number: the score. One ramp: targets come faster or stay for less time as the score grows.
+- Write the five lines of `game-loop` (goal, action, feedback, stakes, ramp) in your reply before building.
+
+## 1. Anchor and board
+
+- `describe_anchor`, then `set_ar_anchor`: type surface, `bindingType` table, default tap to place. On a computer the same scene opens as a 3D view, so the game must not depend on the phone.
+- A board marks the play area on the real table: a box 0.5 x 0.5 m and 0.02 m thick with its top at y = 0, matte and darker than the pieces. Everything stays inside it. If bodies fall or roll, read `describe_physics_api` and follow what `verify_scene` says about the floor under them.
+- No walls, no sky, no room. One fill and one directional key with shadows (`get_space_settings` first).
+
+## 2. Pieces
+
+- Real assets by the ladder ("Find assets" in the `arclip-scene` skill); primitives only for the board and the bins.
+- Anything the player must tap is at least 0.06 m across with 0.05 m between neighbours: smaller is a missed tap on a phone held half a metre away. Size with `measure_entities` and `fit_to_size`.
+- At most 12 pieces on the board at once.
+
+## 3. Logic
+
+- Start from the script templates in `describe_script_api`, not from an empty file: "hud-controller" on the scene root owns score, time and state; "target-item" on each tappable piece reports the hit; "spawner" when pieces appear over time (`describe_script_api`).
+- Three states: ready, playing, over. Nothing scores unless the state is playing.
+- The round starts from a Start button on the card. Never start it on the placement trigger: on a computer nothing is ever placed and the game would never begin.
+- Restart resets EVERYTHING the round touched: score, time, miss count, every flag, every piece back at its start position and visible. A restart that leaves one flag set gives a round in which nothing moves.
+- Touch first: every action is a tap on a piece or on a card button. No keyboard-only control, no hover, no double tap. Avoid drag as a control: in AR a drag moves the placed scene, on a computer it turns the view. If stray drags spoil the round, switch off `placementMove`, `placementRotate` and `placementScale` on the anchor.
+- Every tap gets an answer within 100 ms: a pop (`add_animation_template`) or a colour flash for a hit, a different one for a miss.
+- Sound only from real audio assets, and never before the Start tap.
+
+## 4. Card
+
+One overlay card on the scene root with three screens (`describe_ui_api`): "Start" (the goal in 8 words and a "Play" button), "Play" (score and time at the top, nothing in the middle of the screen), "Result" (the score, one line, "Play again"). How a script opens the "Result" screen is described in `describe_ui_api`. Buttons sit in the lower third and are at least 44 px tall. On a phone the card appears once the board is placed; the player shows its own placement hints before that.
+
+## Before you say it is done
+
+1. `verify_scene`: no errors.
+2. `playtest_scene`: every control changes something, nothing falls through the board, no control is keyboard-only, answers arrive within 100 ms.
+3. `render_ui_card` for the three screens.
+4. `run_flows`: press "Play", tap one piece, wait out the round, press "Play again": no crash at any step. It does not run card variables, so the switch to the "Result" screen is checked in Preview.
+5. `take_screenshot` with frame "scene": the board, the pieces and their shadows read clearly.
+6. Say what only a person can check in Preview on a phone: placing on a real table, the reach of the taps, the sound. Add that on a computer the view starts about 3 m back, so the player zooms in first.

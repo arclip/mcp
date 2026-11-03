@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "design.arclip/editor",
+  "title": "ARClip",
+  "description": "Build, edit and publish live 3D, AR and game scenes in ARClip from your AI assistant.",
+  "version": "1.0.0",
+  "websiteUrl": "https://arclip.design/features/mcp",
+  "repository": { "url": "https://github.com/arclip/mcp", "source": "github" },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/arclip/mcp/main/assets/logo.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    { "type": "streamable-http", "url": "https://editor.arclip.design/api/mcp/v1" }
+  ]
+}

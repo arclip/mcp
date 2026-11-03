@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "arclip": {
+      "type": "http",
+      "url": "https://editor.arclip.design/api/mcp/v1"
+    }
+  }
+}

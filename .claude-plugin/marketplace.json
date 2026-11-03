@@ -1,0 +1,11 @@
+{
+  "name": "arclip",
+  "owner": { "name": "Web-AR.Studio Corp", "email": "support@arclip.design" },
+  "plugins": [
+    {
+      "name": "arclip",
+      "source": "./",
+      "description": "Build live 3D, AR and game scenes in ARClip from a conversation, with skills for products in a room, lessons, tours, small games and AR prints."
+    }
+  ]
+}

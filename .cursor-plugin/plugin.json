@@ -1,0 +1,11 @@
+{
+  "name": "arclip",
+  "version": "1.0.0",
+  "description": "Build live 3D, AR and game scenes in ARClip from a conversation: a product in your room, a 3D lesson, a tour, a small game or an AR print, checked and ready to open on a phone.",
+  "author": { "name": "Web-AR.Studio Corp", "email": "support@arclip.design" },
+  "homepage": "https://arclip.design/features/mcp",
+  "repository": "https://github.com/arclip/mcp",
+  "license": "Apache-2.0",
+  "keywords": ["arclip", "3d", "ar", "augmented-reality", "webxr", "game", "education", "ecommerce"],
+  "logo": "assets/logo.png"
+}
