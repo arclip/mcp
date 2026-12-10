@@ -13,7 +13,7 @@ https://editor.arclip.design/api/mcp/v1
 - Create a project or open one you have, and see what is in the scene.
 - Add objects from your team library, public 3D libraries or AI generation.
 - Set up AR: on a floor, a table or a wall, or over a printed picture.
-- Add interface cards, events and scripts: buttons, quizzes, scores, tours.
+- Add interface screens, events and scripts: buttons, quizzes, scores, tours.
 - Check the scene for errors and look at screenshots before you share it.
 - Publish when you say so.
 

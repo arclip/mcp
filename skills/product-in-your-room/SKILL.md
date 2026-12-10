@@ -1,6 +1,6 @@
 ---
 name: product-in-your-room
-description: "Shows one product at real size in the viewer's room: placed on the floor, a table or a wall in AR, with colour or material variants and a single call-to-action button. Use it when the person asks to try a product at home, see furniture, an appliance or decor in a room, view a product in AR, or build an AR product card for a shop."
+description: "Shows one product at real size in the viewer's room: placed on the floor, a table or a wall in AR, with colour or material variants and a single call-to-action button. Use it when the person asks to try a product at home, see furniture, an appliance or decor in a room, view a product in AR, or build an AR product page for a shop."
 ---
 
 # A product at real size in the viewer's room
@@ -43,22 +43,23 @@ Both tools need the editor tab open. If they fail, stop and say the size is unve
 - The first variant stays on; switch the others off with `update_component` (MetaComponent, enabled false). Do NOT use `set_visibility` for this: it writes a different flag (visible), and the show/hide step will not bring that copy back.
 - If a variant is a different model, the same pattern works with a different model per copy.
 
-## 5. Card
+## 5. The UI design
 
-One overlay card on the scene root (`create_ui_card`, `attach_ui` with render "overlay", `describe_ui_api`):
+One overlay design on the scene, one screen (`create_ui_design` with `place: "overlay"`, built-in `ui-design` skill):
 
-- A row of variant buttons, each at least 44 px tall, labelled with the variant name. Each button shows its copy and hides the others with scene steps in the button's action (`describe_ui_api`, the part about running scene steps from a button; the show/hide step is in `list_event_types`).
-- ONE call-to-action button in the accent colour, below the variants: the text from the person, opening the link from the person with the open-link step from `list_event_types`. Use the address exactly as given: add nothing to it.
+- A row of variant buttons, each at least 44 px tall, labelled with the variant name. Each button's click rule runs `runSteps` that show its copy and hide the others (the show/hide step is in `list_event_types`).
+- ONE call-to-action button in the accent colour, below the variants: the text from the person, with an `openUrl` action whose target is the link from the person. Use the address exactly as given: add nothing to it.
 - The product name, and the price only if it was given. Nothing else: no second button, no form, no sign-up.
 - Text sits on a dark panel so it reads over the camera feed.
 
-On a phone the card appears once the product is placed; the player shows its own placement hints before that. Leave the scene root's own events alone.
+On a phone the design appears once the product is placed; the player shows its own placement hints before that. Leave the scene root's own events alone.
 
 ## Before you say it is done
 
 1. `measure_entities`: the three dimensions match the real ones within 5 %.
 2. `verify_scene`: no errors, no step aimed at a missing entity.
-3. `render_ui_card`: nothing cut, no small tap targets, exactly one accent button.
-4. `get_entity` on each variant: the first is enabled, the rest are not, and none was hidden with the visible flag.
-5. Read the link back to the person character for character.
-6. Say what needs a phone in Preview: placing on a real floor, the size next to a known object (a door is about 2 m tall), each variant switch, the button opening the right page. Add that a small product looks small in the computer view, which starts about 3 m from the origin, until the viewer zooms in.
+3. `render_ui_design`: nothing cut, no small tap targets, exactly one accent button.
+4. `run_flows`: for each variant button `{ press: "<design>/<screen>/<button>" }`, then `expect` `{ target: <its copy>, component: { type: "MetaComponent", path: "enabled", equals: true } }` and `equals: false` on every other copy.
+5. `get_entity` on each variant before any press: the first is enabled, the rest are not, and none was hidden with the visible flag.
+6. Read the link back to the person character for character.
+7. Say what needs a phone in Preview: placing on a real floor, the size next to a known object (a door is about 2 m tall), each variant switch, the button opening the right page. Add that a small product looks small in the computer view, which starts about 3 m from the origin, until the viewer zooms in.

@@ -52,15 +52,15 @@ Choose hold when there is something to watch, read or press: a video, a text, th
 
 ## 5. One call-to-action
 
-One overlay card on the scene root (`create_ui_card`, `attach_ui` with render "overlay", `describe_ui_api`): ONE button at the bottom, at least 44 px tall, on a dark panel so it reads over the camera feed. It opens the person's link with the open-link step from `list_event_types`, put into the button's action (`describe_ui_api`, the part about running scene steps from a button). Use the address exactly as given. No second button, no form.
+One overlay UI design on the scene (`create_ui_design` with `place: "overlay"`, one screen; built-in `ui-design` skill): ONE button at the bottom, at least 44 px tall, on a dark panel so it reads over the camera feed. Its ON_CLICK reaction has one `URL` action whose url is the person's link. Use the address exactly as given. No second button, no form.
 
-The card is on screen only while the scene is shown. If the lead is a video with sound, add a small "Sound" control instead of unmuting by yourself, and check it in Preview.
+The design is on screen only while the scene is shown. If the lead is a video with sound, add a small "Sound" button to the same screen (a `RUN_STEPS` action; the step is in `list_event_types`) instead of unmuting by yourself, and check it in Preview.
 
 ## Before you say it is done
 
 1. `verify_scene`: no errors, nothing oversized for the target.
 2. `measure_entities` on the "Content" group: it fits the print.
 3. `take_screenshot` with frame "scene", then view "side": content sits on the page and rises the right way.
-4. `render_ui_card`: one button, nothing cut.
+4. `render_ui_design` for the screen: one button, nothing cut. `run_flows` with `{ press: "<design>/<screen>/<button>" }` runs its reaction.
 5. Read the link and the printed size back to the person.
 6. Say what needs a phone and a real print at the stated size, in Preview: how fast it is recognised, the reveal, moving the phone away and back, the button. Add that a marker scene does not open on a computer: the player asks to open the link on a phone.

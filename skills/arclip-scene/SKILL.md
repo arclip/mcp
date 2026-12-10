@@ -30,7 +30,7 @@ Primitives are for structure: floors, walls, platforms. A box is not a car.
 
 1. Build: `apply_scene_spec` for many objects at once, `create_entity` and `update_component` for single edits, `attach_script` for logic.
 2. Check: `verify_scene`. Fix every error before you go on.
-3. Look: `take_screenshot` and read the image; `render_ui_card` for interface cards.
+3. Look: `take_screenshot` and read the image; `render_ui_design` for each screen of a UI design.
 4. Report what you changed and what `verify_scene` still flags.
 
 ## Rules
