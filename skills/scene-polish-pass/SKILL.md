@@ -19,7 +19,7 @@ Answer the person in the language they write in.
 
 ## 1. Read
 
-`get_scene` (note the anchor type on the scene root), `get_space_settings`, `list_ui_cards`, `list_scripts`, `list_pending_generations`. A generation that is still pending is unfinished work: wait for it or tell the person.
+`get_scene` (note the anchor type on the scene root), `get_space_settings`, `list_ui_designs` (each design asset, its screens and where it is shown: overlays and copies), `list_ui_cards` (old cards that were never moved into a design: they are not drawn, so only report them), `list_scripts`, `list_pending_generations`. A generation that is still pending is unfinished work: wait for it or tell the person.
 
 ## 2. Structure
 
@@ -45,7 +45,7 @@ There is no frame counter here, so remove the known costs:
 - Dozens of copies of one shape as separate entities: propose `set_instancer`. Never do it silently: the copies can no longer be moved one by one.
 - An effect built out of many entities: propose `set_particles`.
 - Several videos playing at once: one at a time, the rest paused until tapped.
-- Hidden test objects, unattached cards and unused scripts are clutter the next person has to read. List them and ask before removing. Run `trace_references` before any `delete_entity`: a delete cannot be undone from the editor.
+- Hidden test objects, UI design assets nothing shows (no overlay, no copy) and unused scripts are clutter the next person has to read. List them and ask before removing. Run `trace_references` before any `delete_entity`: a delete cannot be undone from the editor.
 
 ## 6. Names and files
 
@@ -55,12 +55,12 @@ There is no frame counter here, so remove the known costs:
 
 ## 7. Interface
 
-`render_ui_card` for every screen of every attached card: fix cut text, small tap targets, overlapping buttons and anything off screen. Text over the camera feed needs a backing panel. A card attached to nothing: say so.
+`get_ui_design` for every design that is shown, then `render_ui_design` for every screen of it: fix cut text, small tap targets, overlapping buttons and anything off screen. Text over the camera feed needs a backing panel. A design asset that nothing shows: say so. Old cards from `list_ui_cards`: name them in the report as still to move (`convert_ui_card`), and ask before moving one.
 
 ## 8. Behaviour
 
 - Scripts or physics present: `playtest_scene`. Fix controls that do nothing and anything that works only from a keyboard.
-- Screens that link to each other: `run_flows` along the main path.
+- Screens that link to each other: `run_flows` along the main path with `{ press: "<design>/<screen>/<button>" }` and `expect` `{ target: <design>, screen }` after each press.
 - Every button that opens a link: read the address back to the person.
 
 ## 9. Report

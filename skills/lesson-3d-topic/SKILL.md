@@ -23,42 +23,42 @@ Not an image, QR or face anchor: on a computer those only ask to open the link o
 
 ## 2. The main object
 
-- One object, by the asset ladder ("Find assets" in the `arclip-scene` skill). Accuracy beats looks: a generated model can get anatomy or structure wrong, so prefer a library model, and if you generate one, tell the teacher to check it.
+- One object, by the asset ladder (built-in `assets` skill). Accuracy beats looks: a generated model can get anatomy or structure wrong, so prefer a library model, and if you generate one, tell the teacher to check it.
 - Size it with `measure_entities` and `fit_to_size`: 0.3 to 0.4 m on its longest side, centred on the origin, its lowest point on y = 0.
 - No room, walls or large floor: in AR the real desk is the floor. A thin disc a little wider than the object is enough of a base.
-- Light: `get_space_settings` first, then one fill and one directional key (`set_light`).
+- Light: `get_space_settings` first, then one fill and one directional key (built-in `scene-building` skill).
 
 ## 3. Parts
 
 Make an empty group named "Pins" under the scene root, NOT under the model: the model carries the scale from `fit_to_size` and its children would inherit it. For each part:
 
 - A pin: a sphere 0.02 m across (`create_entity`) placed ON the part, unlit and bright (`set_material`, type basic), a different colour per pin, named "Pin 1 - Petal".
-- A name tag: `create_ui_card` with template "label", text "1 Petal" (the number plus 1 or 2 words), then `attach_ui` on the pin with render "anchored".
+- A name tag: `create_ui_design` with `place: "copy"`, `mode: "world"` and `parentId` the pin: one small "panel" screen with a text "1 Petal" (the number plus 1 or 2 words), named "Tag 1 - Petal". It is a copy under the pin, so it moves with it.
 - Check each pin from two sides: `take_screenshot` with frame "entities", view "front", then "side". It must sit on the part, not inside or beside it.
 
-Pins are markers, not buttons: a pin that fits on a part is too small to tap on a phone. Navigation lives in the card.
+Pins are markers, not buttons: a pin that fits on a part is too small to tap on a phone. Navigation lives in the overlay design.
 
-## 4. The walk-through card
+## 4. The walk-through design
 
-One overlay card for the whole lesson: `create_ui_card` with template "screens" (`describe_ui_api`), then `attach_ui` on the scene root with render "overlay". At most 10 screens:
+One overlay design for the whole lesson: `create_ui_design` with `place: "overlay"` (built-in `ui-screens` skill). At most 10 screens:
 
 1. Intro: the topic in one sentence, how to look around (walk around it with the phone; on a computer drag to turn, scroll to zoom), "Start".
-2. One per part: title "1 of 4: Petal", a body of at most 2 sentences and 200 characters, "Back" and "Next".
+2. One per part: title "1 of 4: Petal", a body of at most 2 sentences and 200 characters, "Back" and "Next" (ON_CLICK reactions: `BACK`, and `NODE` with navigation `NAVIGATE`).
 3. Three questions and a result.
 
-On a phone the card appears once the object is placed; the player shows its own placement hints before that.
+On a phone the design appears once the object is placed; the player shows its own placement hints before that.
 
 ## 5. The 3-question check
 
-It lives in the same card and needs no script:
+It lives in the same design and needs no script:
 
-- Card variables: a score starting at 0 and one "answered" flag per question.
+- Project variables (`variables` of `create_ui_design`): a number `lesson_score` starting at 0 and one `lesson_q1`… per question starting at 0 (0 means unanswered, otherwise the number of the chosen answer). Keep the `lesson_` prefix: project variables are shared by the whole project.
 - Each question: one sentence, 3 answers of at most 40 characters, exactly one right, about what the part screens said.
-- An answer tap runs two actions in this order: add 1 to the score only if this answer is right and the question is still unanswered, then mark the question answered. A second tap then scores nothing.
-- After the answer show which one was right and one line of why; only then show "Next".
-- Result: "You got N of 3", an encouraging line for every score, "Try again" (reset the score and the flags, then go to question 1) and "Back to the model".
+- Each answer button has one ON_CLICK reaction with the `condition` { variable: "lesson_qN", operator: "==", value: 0 } and the actions in this order: for the right answer only, `SET_VARIABLE` `lesson_score` to { expression: "lesson_score + 1" }; then `SET_VARIABLE` `lesson_qN` to this answer's number. A second tap then scores nothing.
+- After the answer show which one was right and one line of why; only then show "Next" (`was.visibleFrom` `lesson_qN`).
+- Result: "You got" + the score (`boundVariables` { characters: "lesson_score" }) + "of 3", an encouraging line for every score, "Try again" (a reaction that sets the score and the flags to 0, then navigates to question 1) and "Back to the model" (`RUN_STEPS` with the `ui_design_navigate` step, action hide).
 
-Action shapes are in `describe_ui_api`; edit the card with `update_ui_card` ops, not a rewrite.
+Node, reaction and binding shapes are in `describe_ui_api` (Figma nodes); change the design with `edit_ui_design` ops, not a rewrite.
 
 ## Safe for a class
 
@@ -70,8 +70,8 @@ Action shapes are in `describe_ui_api`; edit the card with `update_ui_card` ops,
 ## Before you say it is done
 
 1. `verify_scene`: fix every error, read every warning.
-2. `render_ui_card` for each screen: no cut text, no small tap targets.
-3. `render_ui_card` with `taps`: all correct ends on the result with score 3, all wrong with 0, and a right answer tapped twice counts once.
+2. `render_ui_design` for each screen: no cut text, no small tap targets.
+3. `run_flows` with `{ press: "Lesson/Question 1/Q1 A" }` and the following presses, ending in `expect` `{ target: <design>, screen: "Result" }`: all right and all wrong reach the result, and "Try again" goes back to question 1. A flow asserts the screen, not the number: say that the score (3 when all are right, 0 when all are wrong, a right answer tapped twice counted once) is checked in Preview.
 4. `take_screenshot` with frame "scene": the object is lit, every pin is visible.
 5. Say what you could not check: name tags and AR placement show only in Preview, and on a computer the view starts about 3 m from the origin, so a desk-size model looks small until the viewer zooms in. List every fact you were unsure of.
 
